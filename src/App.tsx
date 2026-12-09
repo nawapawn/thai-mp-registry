@@ -1,93 +1,191 @@
-import { useState } from "react";
-import MemberForm from "./component/MemberForm";
-import MemberList from "./component/MemberList";
-import { type Member } from "./types/member";
-import { loadAllMpsData, loadSampleMpsData } from "./utils/dataLoader";
-import "./index.css";
+import { useState } from 'react';
+import { Menu } from 'lucide-react';
+import Sidebar, { type NavSection } from './component/Sidebar';
+import HeroHeader from './component/HeroHeader';
+import ActionTiles from './component/ActionTiles';
+import MemberForm from './component/MemberForm';
+import MemberList from './component/MemberList';
+import ImportModal from './component/modals/ImportModal';
+import SettingsModal from './component/modals/SettingsModal';
+import type { Member } from './types/member';
+import {
+  exportMembersToJson,
+  importMembersFromJsonFile,
+  loadAllMpsData,
+  loadSampleMpsData,
+} from './utils/dataLoader';
+import { deleteImageIfUnused } from './services/imageService';
+
+function deduplicateMembers(memberArray: Member[]): Member[] {
+  const map = new Map<string, Member>();
+  for (const m of memberArray) {
+    const key = m.mpId || `${m.firstName} ${m.lastName}`;
+    if (!map.has(key)) map.set(key, m);
+  }
+  return Array.from(map.values());
+}
 
 export default function App() {
-  const [members, setMembers] = useState<Member[]>([]);
+  const [members, setMembers] = useState<Member[]>(() => deduplicateMembers(loadSampleMpsData(10)));
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleAddOrEdit = (data: Member) => {
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [isImportingFile, setIsImportingFile] = useState(false);
+  const [importProgress, setImportProgress] = useState<{ done: number; total: number } | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+
+  const handleAddOrEdit = (data: Member, replacedImageUrls?: string[]) => {
     if (editingId !== null) {
-      setMembers(members.map((m) => (m.id === editingId ? { ...m, ...data } : m)));
+      const updated = members.map((m) => (m.id === editingId ? { ...m, ...data, id: editingId } : m));
+      setMembers(updated);
       setEditingId(null);
-    } else {
-      const exists = members.some(
-        (m) =>
-          (m.mpId && data.mpId && m.mpId === data.mpId) ||
-          `${m.firstName} ${m.lastName}` === `${data.firstName} ${data.lastName}`
-      );
+      replacedImageUrls?.forEach((url) => void deleteImageIfUnused(url, updated, editingId));
+      return;
+    }
 
-      if (!exists) {
-        setMembers([...members, { ...data, id: Date.now() + Math.random() }]);
-      } else {
-        alert(`สมาชิก "${data.title} ${data.firstName} ${data.lastName}" มีอยู่แล้ว!`);
-      }
+    const exists = members.some(
+      (m) =>
+        (m.mpId && data.mpId && m.mpId === data.mpId) ||
+        `${m.firstName} ${m.lastName}` === `${data.firstName} ${data.lastName}`
+    );
+    if (!exists) {
+      setMembers((prev) => [{ ...data, id: Date.now() + Math.random() }, ...prev]);
+    } else {
+      alert(`สมาชิก "${data.title} ${data.firstName} ${data.lastName}" มีอยู่แล้วในระบบ`);
     }
   };
 
-  const handleEdit = (id: number) => setEditingId(id);
-  const handleDelete = (id: number) => setMembers(members.filter((m) => m.id !== id));
+  const handleDelete = (id: number) => {
+    const target = members.find((m) => m.id === id);
+    if (!target) return;
+    if (!window.confirm(`ยืนยันการลบข้อมูล "${target.title} ${target.firstName} ${target.lastName}" ออกจากระบบ?`)) {
+      return;
+    }
+
+    const remaining = members.filter((m) => m.id !== id);
+    setMembers(remaining);
+    if (editingId === id) setEditingId(null);
+    if (target.photo1) void deleteImageIfUnused(target.photo1, remaining, id);
+    if (target.photo2) void deleteImageIfUnused(target.photo2, remaining, id);
+  };
 
   const handleImportSample = () => {
     try {
-      const newMembers = loadSampleMpsData(10);
-      setMembers(deduplicateMembers(newMembers));
-    } catch (error) {
-      console.error(error);
-      alert("เกิดข้อผิดพลาดในการนำเข้าข้อมูลตัวอย่าง");
+      setMembers(deduplicateMembers(loadSampleMpsData(10)));
+      setShowImportModal(false);
+    } catch {
+      setImportError('เกิดข้อผิดพลาดในการนำเข้าข้อมูลตัวอย่าง');
     }
   };
 
   const handleImportAll = () => {
     try {
-      const newMembers = loadAllMpsData(); // สมมติ 300 คน
-      setMembers(deduplicateMembers(newMembers));
+      setMembers(deduplicateMembers(loadAllMpsData()));
+      setShowImportModal(false);
+    } catch {
+      setImportError('เกิดข้อผิดพลาดในการนำเข้าข้อมูลทั้งหมด');
+    }
+  };
+
+  const handleUploadJson = async (file: File) => {
+    setIsImportingFile(true);
+    setImportError(null);
+    setImportProgress({ done: 0, total: 1 });
+    try {
+      const imported = await importMembersFromJsonFile(file, (done, total) => setImportProgress({ done, total }));
+      setMembers((prev) => deduplicateMembers([...imported, ...prev]));
+      setShowImportModal(false);
     } catch (error) {
-      console.error(error);
-      alert("เกิดข้อผิดพลาดในการนำเข้าข้อมูลทั้งหมด");
+      setImportError(error instanceof Error ? error.message : 'ไม่สามารถนำเข้าไฟล์ข้อมูลได้');
+    } finally {
+      setIsImportingFile(false);
+      setImportProgress(null);
     }
   };
 
-  const deduplicateMembers = (memberArray: Member[]): Member[] => {
-    const map = new Map<string, Member>();
-    for (const m of memberArray) {
-      const key = m.mpId ?? `${m.firstName} ${m.lastName}`;
-      if (!map.has(key)) map.set(key, m);
-    }
-    return Array.from(map.values());
+  const handleSelectNav = (section: NavSection) => {
+    setActiveSection(section);
+    if (section === 'dashboard') window.scrollTo({ top: 0, behavior: 'smooth' });
+    else if (section === 'directory') document.getElementById('member-directory')?.scrollIntoView({ behavior: 'smooth' });
+    else if (section === 'import') { setImportError(null); setShowImportModal(true); }
+    else if (section === 'all-data') {
+      handleImportAll();
+      document.getElementById('member-directory')?.scrollIntoView({ behavior: 'smooth' });
+    } else if (section === 'settings') setShowSettingsModal(true);
   };
 
-  const editingMember = members.find((m) => m.id === editingId) || undefined;
+  const editingMember = members.find((m) => m.id === editingId);
 
   return (
-    <div className="min-h-screen bg-gray-100 font-sans">
-      <div className="main-container space-y-10">
-        <header className="text-center space-y-3">
-          <h1 className="text-4xl font-bold text-gray-900 drop-shadow-[1px_1px_0_#fff]">
-            ทำเนียบสมาชิกสภาผู้แทนราษฎร
-          </h1>
-          <p className="text-gray-700">ระบบจัดการข้อมูลสมาชิกสภาผู้แทนราษฎร</p>
-          <div className="flex justify-center gap-4 mt-4">
-            <button onClick={handleImportSample} className="btn-primary">
-              นำเข้าข้อมูลตัวอย่าง
-            </button>
-            <button onClick={handleImportAll} className="btn-secondary">
-              นำเข้าข้อมูลทั้งหมด
-            </button>
-          </div>
-        </header>
+    <div className="min-h-screen bg-[#F4F5F7] text-[#171717]">
+      <Sidebar
+        activeSection={activeSection}
+        onSelectSection={handleSelectNav}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+      />
 
-        <MemberForm
-          defaultValues={editingMember}
-          onSubmit={handleAddOrEdit}
-          onCancel={() => setEditingId(null)}
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E5E7EB] bg-[#17243A] px-4 py-3 text-white lg:hidden">
+        <button type="button" onClick={() => setMobileMenuOpen(true)} className="rounded-md p-1.5 text-white hover:bg-white/10" aria-label="เปิดเมนู">
+          <Menu className="h-6 w-6" />
+        </button>
+        <div className="flex items-center gap-2">
+          <img src="/logo.webp" alt="โลโก้ระบบ" className="h-7 w-7 object-contain" />
+          <span className="text-sm font-bold tracking-wide">ทำเนียบสมาชิกสภาผู้แทนราษฎร</span>
+        </div>
+        <span className="h-2.5 w-2.5 rounded-full bg-[#C8102E]" aria-hidden="true" />
+      </header>
+
+      <main className="lg:pl-60">
+        <div className="mx-auto max-w-[1320px] space-y-5 px-4 py-5 sm:px-6 lg:px-8">
+          <HeroHeader />
+          <ActionTiles
+            onNewMember={() => {
+              setEditingId(null);
+              setActiveSection('dashboard');
+              document.getElementById('member-form')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            onOpenImport={() => {
+              setImportError(null);
+              setShowImportModal(true);
+            }}
+          />
+          <MemberForm
+            defaultValues={editingMember}
+            onSubmit={handleAddOrEdit}
+            onCancel={() => setEditingId(null)}
+          />
+          <MemberList
+            members={members}
+            onEdit={(id) => { setEditingId(id); setActiveSection('dashboard'); }}
+            onDelete={handleDelete}
+          />
+        </div>
+      </main>
+
+      {showImportModal && (
+        <ImportModal
+          memberCount={members.length}
+          isImporting={isImportingFile}
+          progress={importProgress}
+          error={importError}
+          onImportAll={handleImportAll}
+          onImportSample={handleImportSample}
+          onUploadJson={handleUploadJson}
+          onExportJson={() => exportMembersToJson(members)}
+          onClose={() => setShowImportModal(false)}
         />
+      )}
 
-        <MemberList members={members} onEdit={handleEdit} onDelete={handleDelete} />
-      </div>
+      {showSettingsModal && (
+        <SettingsModal
+          onExportJson={() => exportMembersToJson(members)}
+          onClose={() => setShowSettingsModal(false)}
+        />
+      )}
     </div>
   );
 }

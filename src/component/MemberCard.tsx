@@ -1,118 +1,111 @@
-import { useState, memo, useMemo } from "react";
-import { type Member } from "../types/member";
-import "../index.css";
+import { memo, useState } from 'react';
+import { Eye, Pencil, Trash2, User } from 'lucide-react';
+import type { Member } from '../types/member';
 
 interface MemberCardProps {
   member: Member;
+  onView: (member: Member) => void;
   onEdit: (id: number) => void;
   onDelete: (id: number) => void;
 }
 
-const achievementsPool = [
-  "ริเริ่มโครงการพัฒนาชุมชนแบบยั่งยืน",
-  "ได้รับรางวัลนักการเมืองดีเด่นแห่งปี",
-  "ผลักดันนโยบายด้านการศึกษา",
-  "ปรับปรุงระบบสาธารณูปโภคในจังหวัด",
-  "สร้างโครงการส่งเสริมเยาวชน",
-  "พัฒนาสาธารณสุขชุมชนอย่างยั่งยืน",
-  "ริเริ่มนวัตกรรมการบริหารงานรัฐ",
-  "สนับสนุนกิจกรรมกีฬาเยาวชน",
-  "ผลักดันการท่องเที่ยวเชิงวัฒนธรรม",
-  "ทำงานร่วมกับองค์กรระหว่างประเทศเพื่อพัฒนาโครงการสังคม"
-];
+const MemberCard = memo(function MemberCard({
+  member,
+  onView,
+  onEdit,
+  onDelete,
+}: MemberCardProps) {
+  const [imgError, setImgError] = useState(false);
 
-const positionsPool = [
-  { position: "รัฐมนตรีว่าการ", ministry: "กระทรวงการคลัง" },
-  { position: "รัฐมนตรีช่วย", ministry: "กระทรวงศึกษาธิการ" },
-  { position: "รัฐมนตรีช่วย", ministry: "กระทรวงสาธารณสุข" },
-  { position: "รัฐมนตรีว่าการ", ministry: "กระทรวงคมนาคม" },
-  { position: "รัฐมนตรีช่วย", ministry: "กระทรวงแรงงาน" },
-];
-
-const MemberCard = memo(function MemberCard({ member, onEdit, onDelete }: MemberCardProps) {
-  const [isImageError1, setIsImageError1] = useState(false);
-  const [isImageError2, setIsImageError2] = useState(false);
-  const [showDetails, setShowDetails] = useState(false);
-
-  const randomAchievements = useMemo(() => {
-    const usedIndexes = new Set<number>();
-    const shuffled: string[] = [];
-    while (shuffled.length < 2) {
-      const idx = Math.floor(Math.random() * achievementsPool.length);
-      if (!usedIndexes.has(idx)) {
-        usedIndexes.add(idx);
-        shuffled.push(achievementsPool[idx]);
-      }
-    }
-    return shuffled.join(", ");
-  }, []);
-
-  const randomPosition = useMemo(() => {
-    if (member.firstName === "อนุทิน" && member.lastName === "ชาญวีรกูล") {
-      return { position: "นายก", ministry: "รัฐบาล" };
-    }
-    const idx = Math.floor(Math.random() * positionsPool.length);
-    return positionsPool[idx];
-  }, [member.firstName, member.lastName]);
-
-  const renderPhoto = (photoUrl?: string, alt: string = "รูปถ่าย", error: boolean = false, setError?: React.Dispatch<React.SetStateAction<boolean>>) => {
-    if (error || !photoUrl) {
-      return (
-        <div className="photo-placeholder">
-          <svg className="w-12 h-12 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-          </svg>
-        </div>
-      );
-    }
-    return <img src={photoUrl} alt={alt} className="photo-img" onError={() => setError && setError(true)} />;
-  };
+  const line1 = `${member.title} ${member.firstName}`.trim();
+  const line2 = member.lastName;
 
   return (
-    <div className="member-card">
-      <div className="photos">
-        {renderPhoto(member.photo1, `${member.firstName} Photo`, isImageError1, setIsImageError1)}
-        {member.photo2 && renderPhoto(member.photo2, `${member.firstName} Photo 2`, isImageError2, setIsImageError2)}
-      </div>
-
-      <div className="flex-1 text-center md:text-left space-y-2">
-        <h3>{member.title} {member.firstName} {member.lastName}</h3>
-
-        <div className="flex gap-2 justify-center md:justify-start mt-2">
-          {member.profileUrl && <a href={member.profileUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">โปรไฟล์</a>}
-          <button onClick={() => member.id && onEdit(member.id)} className="btn-primary">แก้ไข</button>
-          <button onClick={() => member.id && onDelete(member.id)} className="btn-secondary">ลบ</button>
+    <article className="group relative flex flex-col overflow-hidden rounded-lg border border-[#E5E7EB] bg-white shadow-xs transition-shadow hover:shadow-md">
+      {/* Portrait Container with Thai Red & Blue decorative corner accents */}
+      <div className="relative aspect-[4/4.2] w-full overflow-hidden bg-[#F8FAFC] border-b border-[#F1F5F9]">
+        {/* Top-left Thai Red & Blue geometric corner accent matching reference */}
+        <div
+          className="pointer-events-none absolute top-0 left-0 z-10 h-14 w-14"
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 56 56" className="h-full w-full">
+            <polygon points="0,0 56,0 0,56" fill="#C8102E" />
+            <polygon points="0,0 56,0 50,0 0,50" fill="#FFFFFF" opacity="0.25" />
+            <polygon points="0,0 24,0 0,24" fill="#0033A0" opacity="0.2" />
+          </svg>
         </div>
 
-        <button onClick={() => setShowDetails(!showDetails)} className="toggle-button">
-          {showDetails ? "ซ่อนข้อมูลเพิ่มเติม" : "คลิกดูข้อมูลเพิ่มเติม"}
-        </button>
+        {/* Subtle bottom-right Thai Blue corner accent */}
+        <div
+          className="pointer-events-none absolute right-0 bottom-0 z-10 h-6 w-6"
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 24 24" className="h-full w-full">
+            <polygon points="24,24 24,0 0,24" fill="#0033A0" opacity="0.12" />
+          </svg>
+        </div>
 
-        {showDetails && (
-          <div className="details">
-            <p>ตำแหน่ง: {member.ministerPosition || randomPosition.position}</p>
-            <p>กระทรวง: {member.ministry || randomPosition.ministry}</p>
-
-            <div className="flex flex-wrap gap-2 pt-1">
-              {member.politicalParty && <span className="tag">{member.politicalParty}</span>}
-              {member.province && <span className="tag">{member.province}</span>}
-            </div>
-
-            {member.workHistory && (
-              <div>
-                <p>ประวัติการทำงาน:</p>
-                <p className="line-clamp-3">{member.workHistory}</p>
-              </div>
-            )}
-
-            <div>
-              <p>ผลงานที่ผ่านมา:</p>
-              <p className="line-clamp-3">{member.achievements && member.achievements !== "ข้อมูลผลงานจะต้องกรอกเพิ่มเติม" ? member.achievements : randomAchievements}</p>
-            </div>
+        {member.photo1 && !imgError ? (
+          <img
+            src={member.photo1}
+            alt={`${member.title} ${member.firstName} ${member.lastName}`}
+            loading="lazy"
+            onError={() => setImgError(true)}
+            className="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.02]"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-[#F4F5F7] text-[#9CA3AF]">
+            <User className="h-16 w-16 stroke-[1.3]" />
           </div>
         )}
       </div>
-    </div>
+
+      {/* Name & Action Row */}
+      <div className="flex flex-1 flex-col justify-between px-3 pt-3 pb-3 text-center">
+        <div className="min-h-[44px]">
+          <h3 className="text-[13.5px] font-bold leading-snug text-[#171717] line-clamp-1">
+            {line1}
+          </h3>
+          <p className="text-[13px] font-semibold leading-snug text-[#171717] line-clamp-1">
+            {line2}
+          </p>
+        </div>
+
+        {/* 3 Icon Action Buttons matching Reference */}
+        <div className="mt-3 flex items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => onView(member)}
+            title="ดูข้อมูลสมาชิก"
+            aria-label={`ดูข้อมูล ${member.firstName} ${member.lastName}`}
+            className="flex h-8 w-9 items-center justify-center rounded-md border border-[#E5E7EB] bg-[#F9FAFB] text-[#17243A] transition-colors hover:border-[#0033A0] hover:bg-[#0033A0] hover:text-white"
+          >
+            <Eye className="h-4 w-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => member.id !== undefined && onEdit(member.id)}
+            title="แก้ไขข้อมูล"
+            aria-label={`แก้ไข ${member.firstName} ${member.lastName}`}
+            className="flex h-8 w-9 items-center justify-center rounded-md border border-[#E5E7EB] bg-[#F9FAFB] text-[#17243A] transition-colors hover:border-[#0033A0] hover:bg-[#0033A0] hover:text-white"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => member.id !== undefined && onDelete(member.id)}
+            title="ลบสมาชิก"
+            aria-label={`ลบ ${member.firstName} ${member.lastName}`}
+            className="flex h-8 w-9 items-center justify-center rounded-md border border-red-200 bg-red-50 text-[#C8102E] transition-colors hover:border-[#C8102E] hover:bg-[#C8102E] hover:text-white"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+    </article>
   );
 });
 

@@ -1,170 +1,205 @@
-// src/components/MemberForm.tsx
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState, useRef } from "react";
-import { memberSchema, type Member } from "../types/member";
-import { FaUser, FaCheckCircle, FaBuilding, FaBriefcase, FaStar } from "react-icons/fa";
-import "../index.css";
+import { useEffect, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
+import { memberSchema, type Member } from '../types/member';
+import {
+  importImageUrlToWebP,
+  isProcessedWebPUrl,
+  uploadImageToWebP,
+  type ImageUploadStatus,
+  type ProcessedImageAsset,
+} from '../services/imageService';
+import ProfileImageUploader from './form/ProfileImageUploader';
+import MemberFormFields from './form/MemberFormFields';
+
 interface MemberFormProps {
   defaultValues?: Member;
-  onSubmit: (data: Member) => void;
+  onSubmit: (data: Member, replacedImageUrls?: string[]) => void;
   onCancel?: () => void;
-  scrollToCard?: (id?: number) => void;
 }
 
-const titleOptions = [
-  "นาย","นาง","นางสาว","ศาสตราจารย์","รองศาสตราจารย์",
-  "ผู้ช่วยศาสตราจารย์","ดร.","ศ.ดร.","รศ.ดร.","ผศ.ดร.",
-];
+const EMPTY_FORM: Partial<Member> = {
+  title: '', firstName: '', lastName: '', photo1: '', photo2: '',
+  politicalParty: '', ministerPosition: '', ministry: '',
+  workHistory: '', achievements: '', province: '', profileUrl: '',
+};
 
-export default function MemberForm({ defaultValues, onSubmit, onCancel, scrollToCard }: MemberFormProps) {
-  const { register, handleSubmit, formState: { errors }, reset } = useForm<Member>({
+export default function MemberForm({ defaultValues, onSubmit, onCancel }: MemberFormProps) {
+  const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<Member>({
     resolver: zodResolver(memberSchema),
-    defaultValues: { title: "", firstName: "", ...defaultValues },
+    defaultValues: defaultValues || EMPTY_FORM,
   });
 
-  const [showModal, setShowModal] = useState(false);
-  const [modalMessage, setModalMessage] = useState("");
-  const lastSubmittedId = useRef<number | undefined>(undefined);
-
   const formRef = useRef<HTMLDivElement>(null);
+  const [uploadStatus, setUploadStatus] = useState<ImageUploadStatus>('Waiting');
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [processedMeta, setProcessedMeta] = useState<ProcessedImageAsset | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [convertingField, setConvertingField] = useState<'photo1' | 'photo2' | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [previewError, setPreviewError] = useState(false);
+
+  const photo1Value = watch('photo1');
+  const photo2Value = watch('photo2');
 
   useEffect(() => {
-    reset(defaultValues || {});
-    if (defaultValues) {
-      formRef.current?.scrollIntoView({ behavior: "smooth" });
-    }
+    reset(defaultValues || EMPTY_FORM);
+    setUploadStatus('Waiting');
+    setUploadError(null);
+    setProcessedMeta(null);
+    setPreviewError(false);
+    if (defaultValues) formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [defaultValues, reset]);
 
-  const inputClass = "mt-1 block w-full rounded-xl border border-gray-300 bg-white/50 backdrop-blur-md p-2 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-400 transition";
+  useEffect(() => {
+    setPreviewError(false);
+  }, [photo1Value]);
 
-  const handleFormSubmit = (data: Member) => {
-    onSubmit(data);
-    lastSubmittedId.current = (data.id as number) || undefined;
-    setModalMessage(defaultValues ? "อัปเดตข้อมูลสำเร็จ!" : "เพิ่มสมาชิกสำเร็จ!");
-    setShowModal(true);
-    reset();
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
   };
 
-  const handleCancel = () => {
-    reset(defaultValues || {});
-    setModalMessage("ยกเลิกการแก้ไข!");
-    setShowModal(true);
-    if (onCancel) onCancel();
-  };
-
-  const handleModalConfirm = () => {
-    setShowModal(false);
-    if (lastSubmittedId.current && scrollToCard) {
-      scrollToCard(lastSubmittedId.current);
+  const handleFileSelect = async (file: File) => {
+    setUploadError(null);
+    setProcessedMeta(null);
+    try {
+      const result = await uploadImageToWebP(file, setUploadStatus);
+      setValue('photo1', result.url, { shouldValidate: true, shouldDirty: true });
+      setProcessedMeta(result);
+    } catch (error) {
+      setUploadStatus('Error');
+      setUploadError(error instanceof Error ? error.message : 'ไม่สามารถอัปโหลดหรือแปลงรูปภาพได้');
     }
   };
 
+  const handleConvertUrl = async (field: 'photo1' | 'photo2') => {
+    const rawUrl = (field === 'photo1' ? photo1Value : photo2Value)?.trim();
+    if (!rawUrl || isProcessedWebPUrl(rawUrl)) return;
+
+    setUploadError(null);
+    setConvertingField(field);
+    try {
+      const result = await importImageUrlToWebP(rawUrl, (s) => field === 'photo1' && setUploadStatus(s));
+      setValue(field, result.url, { shouldValidate: true, shouldDirty: true });
+      if (field === 'photo1') setProcessedMeta(result);
+      showToast('นำเข้าและแปลงรูปภาพจาก URL เป็น WebP สำเร็จ');
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'ไม่สามารถดาวน์โหลดรูปภาพจาก URL ได้');
+      if (field === 'photo1') setUploadStatus('Error');
+    } finally {
+      setConvertingField(null);
+    }
+  };
+
+  const handleFormSubmit = async (data: Member) => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setUploadError(null);
+    try {
+      const nextData: Member = { ...data };
+      if (nextData.photo1 && !isProcessedWebPUrl(nextData.photo1)) {
+        setConvertingField('photo1');
+        const res = await importImageUrlToWebP(nextData.photo1, setUploadStatus);
+        nextData.photo1 = res.url;
+        setProcessedMeta(res);
+      }
+      if (nextData.photo2 && !isProcessedWebPUrl(nextData.photo2)) {
+        setConvertingField('photo2');
+        const res2 = await importImageUrlToWebP(nextData.photo2);
+        nextData.photo2 = res2.url;
+      }
+
+      const replacedUrls = [
+        defaultValues?.photo1 && defaultValues.photo1 !== nextData.photo1 ? defaultValues.photo1 : '',
+        defaultValues?.photo2 && defaultValues.photo2 !== nextData.photo2 ? defaultValues.photo2 : '',
+      ].filter(Boolean);
+
+      onSubmit(nextData, replacedUrls);
+      showToast(defaultValues ? 'บันทึกการแก้ไขข้อมูลสมาชิกสำเร็จ' : 'เพิ่มสมาชิกใหม่สำเร็จ');
+      if (!defaultValues) {
+        reset(EMPTY_FORM);
+        setUploadStatus('Waiting');
+        setProcessedMeta(null);
+      }
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'ไม่สามารถประมวลผลรูปภาพจาก URL ได้');
+    } finally {
+      setConvertingField(null);
+      setIsSubmitting(false);
+    }
+  };
+
+  const isProcessingImage =
+    ['Uploading', 'Validating', 'Converting', 'Saving'].includes(uploadStatus) || convertingField !== null;
+
   return (
-    <>
-      <div ref={formRef} className="bg-white/30 backdrop-blur-md rounded-3xl p-6 space-y-6 shadow-lg border border-white/50">
-        <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-          <FaUser /> {defaultValues ? "แก้ไขข้อมูลสมาชิก" : "เพิ่มสมาชิกใหม่"}
-        </h2>
-        <p className="text-sm text-gray-600">ข้อมูลที่มีเครื่องหมาย * เป็นข้อมูลจำเป็น</p>
-
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
-          {/* คำนำหน้า / ชื่อ / นามสกุล */}
-          <div className="grid md:grid-cols-3 gap-4">
-            <div className="flex flex-col">
-              <label className="text-gray-700 font-medium">คำนำหน้า <span className="text-red-500">*</span></label>
-              <select {...register("title")} className={inputClass}>
-                <option value="">เลือกคำนำหน้า</option>
-                {titleOptions.map(title => <option key={title} value={title}>{title}</option>)}
-              </select>
-              {errors.title && <p className="text-red-500 text-sm mt-1">{errors.title.message}</p>}
-            </div>
-            <div className="flex flex-col">
-              <label className="text-gray-700 font-medium">ชื่อ <span className="text-red-500">*</span></label>
-              <input type="text" {...register("firstName")} placeholder="กรอกชื่อ" className={inputClass} />
-              {errors.firstName && <p className="text-red-500 text-sm mt-1">{errors.firstName.message}</p>}
-            </div>
-            <div className="flex flex-col">
-              <label className="text-gray-700 font-medium">นามสกุล <span className="text-red-500">*</span></label>
-              <input type="text" {...register("lastName")} placeholder="กรอกนามสกุล" className={inputClass} />
-              {errors.lastName && <p className="text-red-500 text-sm mt-1">{errors.lastName.message}</p>}
-            </div>
-          </div>
-
-          {/* รูปถ่าย */}
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="flex flex-col">
-              <label className="text-gray-700 font-medium">รูปถ่ายหลัก (URL)</label>
-              <input type="url" {...register("photo1")} placeholder="URL รูปถ่ายหลัก" className={inputClass} />
-            </div>
-            <div className="flex flex-col">
-              <label className="text-gray-700 font-medium">รูปรอง (URL)</label>
-              <input type="url" {...register("photo2")} placeholder="URL รูปรอง" className={inputClass} />
-            </div>
-          </div>
-
-          {/* สังกัดพรรค */}
-          <div className="flex flex-col">
-            <label className="text-gray-700 font-medium">สังกัดพรรคการเมือง <span className="text-red-500">*</span></label>
-            <input type="text" {...register("politicalParty")} placeholder="กรอกสังกัดพรรค" className={inputClass} />
-            {errors.politicalParty && <p className="text-red-500 text-sm mt-1">{errors.politicalParty.message}</p>}
-          </div>
-
-          {/* ตำแหน่ง / กระทรวง */}
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="flex flex-col">
-              <label className="text-gray-700 font-medium flex items-center gap-1"><FaBriefcase /> ตำแหน่งรัฐมนตรี</label>
-              <input type="text" {...register("ministerPosition")} placeholder="กรอกตำแหน่งรัฐมนตรี" className={inputClass} />
-            </div>
-            <div className="flex flex-col">
-              <label className="text-gray-700 font-medium flex items-center gap-1"><FaBuilding /> กระทรวง</label>
-              <input type="text" {...register("ministry")} placeholder="กรอกกระทรวง" className={inputClass} />
-            </div>
-          </div>
-
-          {/* ประวัติการทำงาน */}
-          <div className="flex flex-col">
-            <label className="text-gray-700 font-medium flex items-center gap-1"><FaBriefcase /> ประวัติการทำงาน <span className="text-red-500">*</span></label>
-            <textarea {...register("workHistory")} rows={4} placeholder="กรอกประวัติการทำงาน" className={inputClass} />
-            {errors.workHistory && <p className="text-red-500 text-sm mt-1">{errors.workHistory.message}</p>}
-          </div>
-
-          {/* ผลงานที่ผ่านมา */}
-          <div className="flex flex-col">
-            <label className="text-gray-700 font-medium flex items-center gap-1"><FaStar /> ผลงานที่ผ่านมา <span className="text-red-500">*</span></label>
-            <textarea {...register("achievements")} rows={4} placeholder="กรอกผลงานที่ผ่านมา" className={inputClass} />
-            {errors.achievements && <p className="text-red-500 text-sm mt-1">{errors.achievements.message}</p>}
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex justify-end gap-2 mt-6">
-            <button type="button" onClick={handleCancel} className="px-6 py-2 rounded-xl text-gray-800 font-medium border border-gray-300 hover:bg-white/20 transition backdrop-blur-sm">
-              ยกเลิก
-            </button>
-            <button type="submit" className="px-6 py-2 rounded-xl text-white font-medium bg-gray-600 hover:bg-gray-900 transition">
-              {defaultValues ? "อัปเดตข้อมูล" : "เพิ่มสมาชิก"}
-            </button>
-          </div>
-        </form>
+    <section ref={formRef} id="member-form" className="rounded-lg border border-[#E5E7EB] bg-white p-5 shadow-sm sm:p-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] pb-3.5">
+        <div className="flex items-center gap-2.5">
+          <span className="h-6 w-1.5 rounded-sm bg-[#C8102E]" aria-hidden="true" />
+          <h2 className="text-lg font-bold text-[#171717] sm:text-xl">
+            {defaultValues ? 'แก้ไขข้อมูลสมาชิก' : 'ข้อมูลสมาชิกใหม่'}
+          </h2>
+        </div>
+        <span className="inline-flex items-center rounded border border-[#E5E7EB] bg-[#F4F5F7] px-2.5 py-1 text-xs font-medium text-[#17243A]">
+          Auto WebP (512×512 · Q82)
+        </span>
       </div>
 
-      {/* Modal */}
-      {showModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/30 z-50">
-          <div className="bg-white/30 backdrop-blur-md rounded-2xl p-6 w-80 space-y-4 shadow-lg transition-all duration-300 ease-in-out transform scale-100 opacity-100 animate-fadeIn">
-            <div className="flex flex-col items-center gap-2">
-              <FaCheckCircle className="text-green-500 text-5xl" />
-              <p className="text-gray-800 font-semibold text-center">{modalMessage}</p>
-              <button
-                onClick={handleModalConfirm}
-                className="mt-2 px-6 py-2 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition"
-              >
-                ยืนยัน
-              </button>
-            </div>
-          </div>
+      {toastMessage && (
+        <div role="status" className="mb-4 flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-800">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+          <span>{toastMessage}</span>
         </div>
       )}
-    </>
+
+      {uploadError && (
+        <div role="alert" className="mb-4 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-[#C8102E]">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{uploadError}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit(handleFormSubmit)} noValidate>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[230px_1fr]">
+          <ProfileImageUploader
+            photoUrl={photo1Value}
+            previewError={previewError}
+            onPreviewError={() => setPreviewError(true)}
+            uploadStatus={uploadStatus}
+            isProcessing={isProcessingImage}
+            processedMeta={processedMeta}
+            onFileSelect={handleFileSelect}
+            onRemove={() => {
+              setValue('photo1', '', { shouldValidate: true, shouldDirty: true });
+              setUploadStatus('Waiting');
+              setUploadError(null);
+              setProcessedMeta(null);
+            }}
+          />
+
+          <MemberFormFields
+            register={register}
+            errors={errors}
+            photo1Value={photo1Value}
+            photo2Value={photo2Value}
+            convertingField={convertingField}
+            isSubmitting={isSubmitting}
+            isProcessingImage={isProcessingImage}
+            isEditing={Boolean(defaultValues)}
+            onConvertUrl={handleConvertUrl}
+            onCancel={() => {
+              reset(EMPTY_FORM);
+              setUploadStatus('Waiting');
+              setUploadError(null);
+              setProcessedMeta(null);
+              onCancel?.();
+            }}
+          />
+        </div>
+      </form>
+    </section>
   );
 }
