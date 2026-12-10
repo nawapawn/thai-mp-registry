@@ -56,8 +56,8 @@ export default function MemberFormFields({
   return (
     <div className="space-y-4">
       {/* Row 1: คำนำหน้า / ชื่อ / นามสกุล */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className="col-span-2 sm:col-span-1">
           <label htmlFor="title" className="block text-sm font-medium text-[#171717]">
             คำนำหน้า <span className="text-[#C8102E]">*</span>
           </label>
@@ -124,8 +124,8 @@ export default function MemberFormFields({
       </div>
 
       {/* Row 3: สังกัดพรรคการเมือง / ตำแหน่งรัฐมนตรี / กระทรวง */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className="col-span-2 sm:col-span-1">
           <label htmlFor="politicalParty" className="block text-sm font-medium text-[#171717]">
             สังกัดพรรคการเมือง <span className="text-[#C8102E]">*</span>
           </label>
@@ -175,7 +175,7 @@ export default function MemberFormFields({
       </div>
 
       {/* Bottom Action Buttons */}
-      <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
+      <div className="grid grid-cols-2 gap-2.5 pt-2 sm:flex sm:items-center sm:justify-end sm:gap-3">
         <button
           type="button"
           onClick={onCancel}

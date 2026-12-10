@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Menu, UserPlus } from 'lucide-react';
+import { Bell, Menu } from 'lucide-react';
 import Sidebar, { type NavSection } from './component/Sidebar';
+import MobileBottomNav from './component/MobileBottomNav';
 import HeroHeader from './component/HeroHeader';
 import ActionTiles from './component/ActionTiles';
 import MemberForm from './component/MemberForm';
@@ -139,29 +140,47 @@ export default function App() {
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <header className="sticky top-1.5 z-30 flex items-center justify-between gap-2 border-b border-white/10 bg-[#17243A] px-3 py-2.5 text-white shadow-sm lg:hidden">
-        <div className="flex min-w-0 items-center gap-2">
-          <button type="button" onClick={() => setMobileMenuOpen(true)} className="shrink-0 rounded-lg p-2 text-white hover:bg-white/10 active:bg-white/15" aria-label="เปิดเมนู">
+      {/* Mobile Top Navigation Bar (White Clean Government Header) */}
+      <header className="sticky top-0 z-30 border-b border-[#E5E7EB] bg-white shadow-2xs lg:hidden">
+        <div className="flex h-14 items-center justify-between px-2.5">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#17243A] active:bg-[#F4F5F7]"
+            aria-label="เปิดเมนู"
+          >
             <Menu className="h-5 w-5" />
           </button>
-          <img src="/favicon.png" alt="โลโก้ระบบ" className="h-7 w-7 shrink-0 object-contain" />
-          <span className="truncate text-sm font-bold tracking-wide">ทำเนียบสมาชิกสภาฯ</span>
+
+          <img
+            src="/logo.webp"
+            alt="ทำเนียบสมาชิกสภาผู้แทนราษฎร"
+            className="h-9 w-auto max-w-[180px] object-contain"
+          />
+
+          <button
+            type="button"
+            onClick={() => setShowSettingsModal(true)}
+            className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#17243A] active:bg-[#F4F5F7]"
+            aria-label="การตั้งค่าและการแจ้งเตือน"
+          >
+            <Bell className="h-5 w-5" />
+            <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-[#A51931]" aria-hidden="true" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setEditingId(null);
-            setActiveSection('dashboard');
-            document.getElementById('member-form')?.scrollIntoView({ behavior: 'smooth' });
+
+        {/* Tricolor Bar under Mobile Header */}
+        <div
+          className="h-1 w-full"
+          style={{
+            background:
+              'linear-gradient(90deg, #A51931 0%, #A51931 16.66%, #FFFFFF 16.66%, #FFFFFF 33.33%, #1D2B53 33.33%, #1D2B53 66.66%, #FFFFFF 66.66%, #FFFFFF 83.33%, #A51931 83.33%, #A51931 100%)',
           }}
-          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#A51931] px-3 py-1.5 text-xs font-semibold text-white shadow-xs active:bg-[#8E152A]"
-        >
-          <UserPlus className="h-3.5 w-3.5" />
-          <span>เพิ่มสมาชิก</span>
-        </button>
+          aria-hidden="true"
+        />
       </header>
 
-      <main className="flex flex-1 flex-col lg:pl-60">
+      <main className="flex flex-1 flex-col pb-20 lg:pb-0 lg:pl-60">
         <div className="mx-auto w-full max-w-[1320px] flex-1 space-y-5 px-4 py-5 sm:px-6 lg:px-8">
           <HeroHeader />
           <ActionTiles
@@ -209,6 +228,11 @@ export default function App() {
           />
         </footer>
       </main>
+
+      <MobileBottomNav
+        activeSection={activeSection}
+        onSelectSection={handleSelectNav}
+      />
 
       {showImportModal && (
         <ImportModal

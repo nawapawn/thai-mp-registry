@@ -56,7 +56,7 @@ export default function ProfileImageUploader({
         aria-label="อัปโหลดรูปภาพสมาชิก"
       />
 
-      <div className="relative flex min-h-[260px] flex-col items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F4F5F7] p-4">
+      <div className="relative flex min-h-[164px] flex-col items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F4F5F7] p-4 lg:min-h-[260px]">
         <span
           className="pointer-events-none absolute top-0 right-0 h-12 w-12 bg-[#C8102E]/10"
           style={{ clipPath: 'polygon(100% 0, 0 0, 100% 100%)' }}
