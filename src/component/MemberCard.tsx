@@ -21,89 +21,86 @@ const MemberCard = memo(function MemberCard({
   const line2 = member.lastName;
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-lg border border-[#E5E7EB] bg-white shadow-xs transition-shadow hover:shadow-md">
-      {/* Portrait Container with Thai Red & Blue decorative corner accents */}
-      <div className="relative aspect-[4/4.2] w-full overflow-hidden bg-[#F8FAFC] border-b border-[#F1F5F9]">
-        {/* Top-left Thai Red & Blue geometric corner accent matching reference */}
+    <article className="group relative flex flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      {/* Top-left Thai Tricolor Diagonal Ribbon (Red · White · Blue[2x] · White · Red) */}
+      <div
+        className="pointer-events-none absolute top-0 left-0 z-10 h-12 w-12 overflow-hidden"
+        aria-hidden="true"
+      >
         <div
-          className="pointer-events-none absolute top-0 left-0 z-10 h-14 w-14"
-          aria-hidden="true"
-        >
-          <svg viewBox="0 0 56 56" className="h-full w-full">
-            <polygon points="0,0 56,0 0,56" fill="#C8102E" />
-            <polygon points="0,0 56,0 50,0 0,50" fill="#FFFFFF" opacity="0.25" />
-            <polygon points="0,0 24,0 0,24" fill="#0033A0" opacity="0.2" />
-          </svg>
-        </div>
-
-        {/* Subtle bottom-right Thai Blue corner accent */}
-        <div
-          className="pointer-events-none absolute right-0 bottom-0 z-10 h-6 w-6"
-          aria-hidden="true"
-        >
-          <svg viewBox="0 0 24 24" className="h-full w-full">
-            <polygon points="24,24 24,0 0,24" fill="#0033A0" opacity="0.12" />
-          </svg>
-        </div>
-
-        {member.photo1 && !imgError ? (
-          <img
-            src={member.photo1}
-            alt={`${member.title} ${member.firstName} ${member.lastName}`}
-            loading="lazy"
-            onError={() => setImgError(true)}
-            className="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.02]"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-[#F4F5F7] text-[#9CA3AF]">
-            <User className="h-16 w-16 stroke-[1.3]" />
-          </div>
-        )}
+          className="h-3.5 w-20 -translate-x-6 translate-y-2 -rotate-45 shadow-2xs"
+          style={{
+            background:
+              'linear-gradient(180deg, #A51931 0%, #A51931 16.66%, #FFFFFF 16.66%, #FFFFFF 33.33%, #1D2B53 33.33%, #1D2B53 66.66%, #FFFFFF 66.66%, #FFFFFF 83.33%, #A51931 83.33%, #A51931 100%)',
+          }}
+        />
       </div>
 
-      {/* Name & Action Row */}
-      <div className="flex flex-1 flex-col justify-between px-3 pt-3 pb-3 text-center">
-        <div className="min-h-[44px]">
-          <h3 className="text-[13.5px] font-bold leading-snug text-[#171717] line-clamp-1">
+      {/* Framed Portrait & Info */}
+      <div className="flex flex-1 flex-col items-center px-3.5 pt-5 pb-3.5 text-center">
+        <div className="mb-3 h-24 w-24 overflow-hidden rounded-xl border-2 border-[#F1F5F9] bg-[#F8FAFC] shadow-xs transition-transform duration-200 group-hover:scale-[1.03]">
+          {member.photo1 && !imgError ? (
+            <img
+              src={member.photo1}
+              alt={`${member.title} ${member.firstName} ${member.lastName}`}
+              loading="lazy"
+              onError={() => setImgError(true)}
+              className="h-full w-full object-cover object-top"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-[#F4F5F7] text-[#9CA3AF]">
+              <User className="h-10 w-10 stroke-[1.4]" />
+            </div>
+          )}
+        </div>
+
+        <div className="min-h-[40px]">
+          <h3 className="text-[13px] font-bold leading-snug text-[#17243A] line-clamp-1">
             {line1}
           </h3>
-          <p className="text-[13px] font-semibold leading-snug text-[#171717] line-clamp-1">
+          <p className="text-[12.5px] font-semibold leading-snug text-[#17243A] line-clamp-1">
             {line2}
           </p>
         </div>
 
-        {/* 3 Icon Action Buttons matching Reference */}
-        <div className="mt-3 flex items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={() => onView(member)}
-            title="ดูข้อมูลสมาชิก"
-            aria-label={`ดูข้อมูล ${member.firstName} ${member.lastName}`}
-            className="flex h-8 w-9 items-center justify-center rounded-md border border-[#E5E7EB] bg-[#F9FAFB] text-[#17243A] transition-colors hover:border-[#0033A0] hover:bg-[#0033A0] hover:text-white"
-          >
-            <Eye className="h-4 w-4" />
-          </button>
+        {member.politicalParty && (
+          <span className="mt-2 inline-block max-w-full truncate rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-medium text-[#475569]">
+            {member.politicalParty}
+          </span>
+        )}
+      </div>
 
-          <button
-            type="button"
-            onClick={() => member.id !== undefined && onEdit(member.id)}
-            title="แก้ไขข้อมูล"
-            aria-label={`แก้ไข ${member.firstName} ${member.lastName}`}
-            className="flex h-8 w-9 items-center justify-center rounded-md border border-[#E5E7EB] bg-[#F9FAFB] text-[#17243A] transition-colors hover:border-[#0033A0] hover:bg-[#0033A0] hover:text-white"
-          >
-            <Pencil className="h-3.5 w-3.5" />
-          </button>
+      {/* Subtle Footer Action Bar (View / Edit / Delete) */}
+      <div className="flex items-center justify-center gap-1.5 border-t border-[#F1F5F9] bg-[#F8FAFC]/90 px-3 py-2">
+        <button
+          type="button"
+          onClick={() => onView(member)}
+          title="ดูข้อมูลสมาชิก"
+          aria-label={`ดูข้อมูล ${member.firstName} ${member.lastName}`}
+          className="flex h-7 flex-1 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#17243A] shadow-2xs transition-colors hover:border-[#1D2B53] hover:bg-[#1D2B53] hover:text-white"
+        >
+          <Eye className="h-3.5 w-3.5" />
+        </button>
 
-          <button
-            type="button"
-            onClick={() => member.id !== undefined && onDelete(member.id)}
-            title="ลบสมาชิก"
-            aria-label={`ลบ ${member.firstName} ${member.lastName}`}
-            className="flex h-8 w-9 items-center justify-center rounded-md border border-red-200 bg-red-50 text-[#C8102E] transition-colors hover:border-[#C8102E] hover:bg-[#C8102E] hover:text-white"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => member.id !== undefined && onEdit(member.id)}
+          title="แก้ไขข้อมูล"
+          aria-label={`แก้ไข ${member.firstName} ${member.lastName}`}
+          className="flex h-7 flex-1 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] shadow-2xs transition-colors hover:border-amber-500 hover:bg-amber-500 hover:text-white"
+        >
+          <Pencil className="h-3.5 w-3.5" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => member.id !== undefined && onDelete(member.id)}
+          title="ลบสมาชิก"
+          aria-label={`ลบ ${member.firstName} ${member.lastName}`}
+          className="flex h-7 flex-1 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#A51931] shadow-2xs transition-colors hover:border-[#A51931] hover:bg-[#A51931] hover:text-white"
+        >
+          <Trash2 className="h-3.5 w-3.5" />
+        </button>
       </div>
     </article>
   );
