@@ -11,6 +11,7 @@ export type NavSection = 'dashboard' | 'directory' | 'import' | 'all-data' | 'se
 
 interface SidebarProps {
   activeSection: NavSection;
+  memberCount: number;
   onSelectSection: (section: NavSection) => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
@@ -29,6 +30,7 @@ const primaryNavItems: Array<{
 
 export default function Sidebar({
   activeSection,
+  memberCount,
   onSelectSection,
   mobileOpen,
   onCloseMobile,
@@ -83,6 +85,16 @@ export default function Sidebar({
           </p>
         </div>
 
+        {/* Crisp Tricolor Divider */}
+        <div
+          className="h-1 w-full shrink-0"
+          style={{
+            background:
+              'linear-gradient(90deg, #A51931 0%, #A51931 16.66%, #FFFFFF 16.66%, #FFFFFF 33.33%, #1D2B53 33.33%, #1D2B53 66.66%, #FFFFFF 66.66%, #FFFFFF 83.33%, #A51931 83.33%, #A51931 100%)',
+          }}
+          aria-hidden="true"
+        />
+
         {/* Navigation Links */}
         <nav className="flex-1 px-3 py-5 space-y-1.5">
           {primaryNavItems.map((item) => {
@@ -101,6 +113,11 @@ export default function Sidebar({
               >
                 <Icon className="h-5 w-5 shrink-0" />
                 <span>{item.label}</span>
+                {item.id === 'directory' && (
+                  <span className="ml-auto rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-semibold">
+                    {memberCount}
+                  </span>
+                )}
               </button>
             );
           })}

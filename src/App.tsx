@@ -120,9 +120,20 @@ export default function App() {
   const editingMember = members.find((m) => m.id === editingId);
 
   return (
-    <div className="min-h-screen bg-[#F4F5F7] text-[#171717]">
+    <div className="flex min-h-screen flex-col bg-[#F4F5F7] text-[#171717]">
+      {/* Top Global Thai Tricolor Bar */}
+      <div
+        className="sticky top-0 z-50 h-1.5 w-full shadow-2xs"
+        style={{
+          background:
+            'linear-gradient(180deg, #A51931 0%, #A51931 16.66%, #FFFFFF 16.66%, #FFFFFF 33.33%, #1D2B53 33.33%, #1D2B53 66.66%, #FFFFFF 66.66%, #FFFFFF 83.33%, #A51931 83.33%, #A51931 100%)',
+        }}
+        aria-hidden="true"
+      />
+
       <Sidebar
         activeSection={activeSection}
+        memberCount={members.length}
         onSelectSection={handleSelectNav}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
@@ -139,8 +150,8 @@ export default function App() {
         <span className="h-2.5 w-2.5 rounded-full bg-[#C8102E]" aria-hidden="true" />
       </header>
 
-      <main className="lg:pl-60">
-        <div className="mx-auto max-w-[1320px] space-y-5 px-4 py-5 sm:px-6 lg:px-8">
+      <main className="flex flex-1 flex-col lg:pl-60">
+        <div className="mx-auto w-full max-w-[1320px] flex-1 space-y-5 px-4 py-5 sm:px-6 lg:px-8">
           <HeroHeader />
           <ActionTiles
             onNewMember={() => {
@@ -164,6 +175,28 @@ export default function App() {
             onDelete={handleDelete}
           />
         </div>
+
+        {/* Official Government Footer */}
+        <footer className="mt-8 border-t border-[#E5E7EB] bg-white">
+          <div className="mx-auto flex max-w-[1320px] flex-col items-center justify-between gap-2 px-6 py-4 text-xs text-[#6B7280] sm:flex-row">
+            <p>© 2569 สำนักงานเลขาธิการสภาผู้แทนราษฎร · ระบบทำเนียบสมาชิกสภาผู้แทนราษฎร</p>
+            <div className="flex items-center gap-1.5 font-medium">
+              <span className="text-[#A51931]">แดง</span>·
+              <span className="text-[#94A3B8]">ขาว</span>·
+              <span className="text-[#1D2B53]">น้ำเงิน</span>·
+              <span className="text-[#94A3B8]">ขาว</span>·
+              <span className="text-[#A51931]">แดง</span>
+            </div>
+          </div>
+          <div
+            className="h-1.5 w-full"
+            style={{
+              background:
+                'linear-gradient(180deg, #A51931 0%, #A51931 16.66%, #FFFFFF 16.66%, #FFFFFF 33.33%, #1D2B53 33.33%, #1D2B53 66.66%, #FFFFFF 66.66%, #FFFFFF 83.33%, #A51931 83.33%, #A51931 100%)',
+            }}
+            aria-hidden="true"
+          />
+        </footer>
       </main>
 
       {showImportModal && (
