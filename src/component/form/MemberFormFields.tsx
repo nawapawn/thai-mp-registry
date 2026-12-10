@@ -175,19 +175,19 @@ export default function MemberFormFields({
       </div>
 
       {/* Bottom Action Buttons */}
-      <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+      <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
         <button
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="h-10 rounded-md border border-[#D1D5DB] bg-white px-5 text-sm font-medium text-[#171717] transition-colors hover:bg-[#F4F5F7] disabled:opacity-50"
+          className="h-11 w-full rounded-md border border-[#D1D5DB] bg-white px-5 text-sm font-medium text-[#171717] transition-colors hover:bg-[#F4F5F7] disabled:opacity-50 sm:h-10 sm:w-auto"
         >
           ยกเลิก
         </button>
         <button
           type="submit"
           disabled={isSubmitting || isProcessingImage}
-          className="inline-flex h-10 items-center gap-2 rounded-md bg-[#C8102E] px-6 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#A20D25] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#C8102E] px-6 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#A20D25] disabled:cursor-not-allowed disabled:opacity-60 sm:h-10 sm:w-auto"
         >
           {isSubmitting ? (
             <>

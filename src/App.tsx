@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Menu } from 'lucide-react';
+import { Menu, UserPlus } from 'lucide-react';
 import Sidebar, { type NavSection } from './component/Sidebar';
 import HeroHeader from './component/HeroHeader';
 import ActionTiles from './component/ActionTiles';
@@ -120,7 +120,7 @@ export default function App() {
   const editingMember = members.find((m) => m.id === editingId);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F4F5F7] text-[#171717]">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#F4F5F7] text-[#171717]">
       {/* Top Global Thai Tricolor Bar */}
       <div
         className="sticky top-0 z-50 h-1.5 w-full shadow-2xs"
@@ -139,15 +139,26 @@ export default function App() {
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E5E7EB] bg-[#17243A] px-4 py-3 text-white lg:hidden">
-        <button type="button" onClick={() => setMobileMenuOpen(true)} className="rounded-md p-1.5 text-white hover:bg-white/10" aria-label="เปิดเมนู">
-          <Menu className="h-6 w-6" />
-        </button>
-        <div className="flex items-center gap-2">
-          <img src="/logo.webp" alt="โลโก้ระบบ" className="h-7 w-7 object-contain" />
-          <span className="text-sm font-bold tracking-wide">ทำเนียบสมาชิกสภาผู้แทนราษฎร</span>
+      <header className="sticky top-1.5 z-30 flex items-center justify-between gap-2 border-b border-white/10 bg-[#17243A] px-3 py-2.5 text-white shadow-sm lg:hidden">
+        <div className="flex min-w-0 items-center gap-2">
+          <button type="button" onClick={() => setMobileMenuOpen(true)} className="shrink-0 rounded-lg p-2 text-white hover:bg-white/10 active:bg-white/15" aria-label="เปิดเมนู">
+            <Menu className="h-5 w-5" />
+          </button>
+          <img src="/favicon.png" alt="โลโก้ระบบ" className="h-7 w-7 shrink-0 object-contain" />
+          <span className="truncate text-sm font-bold tracking-wide">ทำเนียบสมาชิกสภาฯ</span>
         </div>
-        <span className="h-2.5 w-2.5 rounded-full bg-[#C8102E]" aria-hidden="true" />
+        <button
+          type="button"
+          onClick={() => {
+            setEditingId(null);
+            setActiveSection('dashboard');
+            document.getElementById('member-form')?.scrollIntoView({ behavior: 'smooth' });
+          }}
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#A51931] px-3 py-1.5 text-xs font-semibold text-white shadow-xs active:bg-[#8E152A]"
+        >
+          <UserPlus className="h-3.5 w-3.5" />
+          <span>เพิ่มสมาชิก</span>
+        </button>
       </header>
 
       <main className="flex flex-1 flex-col lg:pl-60">
