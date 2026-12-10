@@ -56,29 +56,29 @@ export default function Sidebar({
         aria-label="เมนูหลัก"
       >
         {/* Top emblem header band */}
-        <div className="relative bg-[#7D1224] px-4 pt-6 pb-5 text-center border-b border-white/10">
+        <div className="relative bg-white px-4 pt-5 pb-4 text-center border-b border-[#E5E7EB]">
           <button
             type="button"
             onClick={onCloseMobile}
-            className="absolute top-3 right-3 rounded p-1 text-white/80 hover:bg-white/10 hover:text-white lg:hidden"
+            className="absolute top-3 right-3 rounded p-1 text-[#6B7280] hover:bg-slate-100 hover:text-[#17243A] lg:hidden"
             aria-label="ปิดเมนู"
           >
             <X className="h-5 w-5" />
           </button>
 
           {/* Parliament Logo */}
-          <div className="mx-auto mb-2.5 flex items-center justify-center">
+          <div className="mx-auto mb-2 flex items-center justify-center">
             <img
               src="/logo.webp"
               alt="ตราสัญลักษณ์ระบบจัดการข้อมูลสมาชิกสภาผู้แทนราษฎร"
-              className="h-12 w-auto max-w-[170px] object-contain"
+              className="h-14 w-auto max-w-[190px] object-contain"
             />
           </div>
 
-          <p className="text-[13px] font-semibold leading-snug tracking-wide text-white">
+          <p className="text-[12px] font-bold leading-snug tracking-wide text-[#17243A]">
             ระบบจัดการข้อมูล
           </p>
-          <p className="text-[12px] font-medium leading-snug text-white/90">
+          <p className="text-[11px] font-medium leading-snug text-[#6B7280]">
             สมาชิกสภาผู้แทนราษฎร
           </p>
         </div>
