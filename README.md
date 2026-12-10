@@ -7,13 +7,13 @@
 ## ภาพตัวอย่างหน้าจอจริง (Screenshots)
 
 ### 1. หน้าหลักบน Desktop (Sidebar, Photorealistic Hero Banner, Action Tiles และฟอร์มลงทะเบียน)
-![หน้าหลักและฟอร์มลงทะเบียนสมาชิกใหม่](./docs/screenshot-dashboard.png)
+![หน้าหลักและฟอร์มลงทะเบียนสมาชิกใหม่](./docs/desktop-dashboard-v2.png)
 
 ### 2. ทำเนียบรายชื่อสมาชิกบน Desktop (ตัวกรองเรียงลำดับ, Dropdown พรรคทั้งหมดจาก JSON, การ์ด 5 คอลัมน์ และ Footer)
-![ทำเนียบรายชื่อสมาชิกทั้งหมด](./docs/screenshot-directory.png)
+![ทำเนียบรายชื่อสมาชิกทั้งหมด](./docs/desktop-directory-v2.png)
 
 ### 3. มุมมอง Mobile-First (390×844 — Mobile Header, Hero Banner, 2 Action Cards, ฟอร์ม 1–2 คอลัมน์ และ Fixed Bottom Navigation)
-![หน้าจอมือถือ Mobile-First Government Dashboard](./docs/screenshot-mobile.png)
+![หน้าจอมือถือ Mobile-First Government Dashboard](./docs/mobile-dashboard-v2.png)
 
 ---
 
@@ -71,9 +71,9 @@ Upload / External URL → Validate Magic Bytes & SSRF Guard → Auto-Rotate & St
 ```text
 thai-mp-registry/
 ├── docs/
-│   ├── screenshot-dashboard.png       # ภาพหน้าจอหลักบน Desktop
-│   ├── screenshot-directory.png       # ภาพทำเนียบรายชื่อบน Desktop
-│   └── screenshot-mobile.png          # ภาพหน้าจอ Mobile-First (390×844)
+│   ├── desktop-dashboard-v2.png       # ภาพหน้าจอหลักบน Desktop
+│   ├── desktop-directory-v2.png       # ภาพทำเนียบรายชื่อบน Desktop
+│   └── mobile-dashboard-v2.png        # ภาพหน้าจอ Mobile-First (390×844)
 ├── public/
 │   ├── favicon.png                    # ไอคอนแท็บเบราว์เซอร์สี่เหลี่ยมจัตุรัส (128×128)
 │   ├── hero-banner.webp               # ภาพแบนเนอร์อาคารรัฐสภา + ริบบิ้นไตรรงค์ (WebP)
