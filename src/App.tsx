@@ -190,7 +190,7 @@ export default function App() {
         {/* Official Government Footer */}
         <footer className="mt-8 border-t border-[#E5E7EB] bg-white">
           <div className="mx-auto flex max-w-[1320px] flex-col items-center justify-between gap-2 px-6 py-4 text-xs text-[#6B7280] sm:flex-row">
-            <p>© 2569 สำนักงานเลขาธิการสภาผู้แทนราษฎร · ระบบทำเนียบสมาชิกสภาผู้แทนราษฎร</p>
+            <p>© 2568 สำนักงานเลขาธิการสภาผู้แทนราษฎร · ระบบทำเนียบสมาชิกสภาผู้แทนราษฎร</p>
             <div className="flex items-center gap-1.5 font-medium">
               <span className="text-[#A51931]">แดง</span>·
               <span className="text-[#94A3B8]">ขาว</span>·
