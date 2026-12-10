@@ -1,11 +1,11 @@
 export default function HeroHeader() {
   return (
-    <section className="relative overflow-hidden rounded-lg border border-[#E5E7EB] bg-white shadow-sm min-h-[168px] sm:min-h-[195px] flex items-center">
+    <section className="relative overflow-hidden rounded-lg border border-[#E5E7EB] bg-white shadow-sm min-h-[200px] sm:min-h-[235px] flex items-center">
       {/* Photorealistic Ultra-Wide Thai Parliament & Flowing Tricolor Ribbon Banner (WebP) */}
       <img
         src="/hero-banner.webp"
         alt="อาคารรัฐสภาไทยและริบบิ้นธงไตรรงค์"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center select-none"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_64%] select-none"
       />
 
       {/* Clean left-side readability scrim so Thai typography stays crisp over the open sky */}
