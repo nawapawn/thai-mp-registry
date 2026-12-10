@@ -1,5 +1,5 @@
 import { memo, useCallback, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ArrowUpDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import MemberCard from './MemberCard';
 import PartyFilterDropdown from './PartyFilterDropdown';
 import MemberProfileModal from './modals/MemberProfileModal';
@@ -17,6 +17,7 @@ const ITEMS_PER_PAGE = 10;
 const MemberList = memo(function MemberList({ members, onEdit, onDelete }: MemberListProps) {
   const [search, setSearch] = useState('');
   const [partyFilter, setPartyFilter] = useState('');
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
 
@@ -46,8 +47,9 @@ const MemberList = memo(function MemberList({ members, onEdit, onDelete }: Membe
       const key = m.mpId || `${m.firstName} ${m.lastName}`;
       if (!map.has(key)) map.set(key, m);
     }
-    return Array.from(map.values());
-  }, [members, search, partyFilter]);
+    const list = Array.from(map.values());
+    return sortOrder === 'oldest' ? list.reverse() : list;
+  }, [members, search, partyFilter, sortOrder]);
 
   const totalPages = Math.max(1, Math.ceil(uniqueFilteredMembers.length / ITEMS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
@@ -78,6 +80,43 @@ const MemberList = memo(function MemberList({ members, onEdit, onDelete }: Membe
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          {/* Sort Order Toggle: เพิ่งเพิ่มล่าสุด (Default) / เก่าสุด */}
+          <div
+            role="group"
+            aria-label="เรียงลำดับรายชื่อ"
+            className="inline-flex h-10 shrink-0 items-center rounded-lg border border-[#D1D5DB] bg-white p-1"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setSortOrder('newest');
+                setCurrentPage(1);
+              }}
+              className={`inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-md px-2.5 text-xs font-semibold transition-colors sm:flex-initial ${
+                sortOrder === 'newest'
+                  ? 'bg-[#1D2B53] text-white shadow-2xs'
+                  : 'text-[#4B5563] hover:bg-[#F4F5F7]'
+              }`}
+            >
+              <ArrowUpDown className="h-3 w-3" />
+              เพิ่งเพิ่มล่าสุด
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSortOrder('oldest');
+                setCurrentPage(1);
+              }}
+              className={`inline-flex h-8 flex-1 items-center justify-center rounded-md px-2.5 text-xs font-semibold transition-colors sm:flex-initial ${
+                sortOrder === 'oldest'
+                  ? 'bg-[#1D2B53] text-white shadow-2xs'
+                  : 'text-[#4B5563] hover:bg-[#F4F5F7]'
+              }`}
+            >
+              เก่าสุด
+            </button>
+          </div>
+
           <PartyFilterDropdown
             value={partyFilter}
             options={partyOptions}
