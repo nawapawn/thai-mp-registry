@@ -1,7 +1,9 @@
 import { memo, useCallback, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import MemberCard from './MemberCard';
+import PartyFilterDropdown from './PartyFilterDropdown';
 import MemberProfileModal from './modals/MemberProfileModal';
+import { getAllPartiesFromJson } from '../utils/dataLoader';
 import type { Member } from '../types/member';
 
 interface MemberListProps {
@@ -19,7 +21,7 @@ const MemberList = memo(function MemberList({ members, onEdit, onDelete }: Membe
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
 
   const partyOptions = useMemo(() => {
-    const set = new Set<string>();
+    const set = new Set<string>(getAllPartiesFromJson());
     for (const m of members) {
       if (m.politicalParty?.trim()) set.add(m.politicalParty.trim());
     }
@@ -76,22 +78,14 @@ const MemberList = memo(function MemberList({ members, onEdit, onDelete }: Membe
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <select
+          <PartyFilterDropdown
             value={partyFilter}
-            onChange={(e) => {
-              setPartyFilter(e.target.value);
+            options={partyOptions}
+            onChange={(party) => {
+              setPartyFilter(party);
               setCurrentPage(1);
             }}
-            aria-label="กรองตามพรรคการเมือง"
-            className="h-10 rounded-lg border border-[#D1D5DB] bg-white px-3 text-sm text-[#171717] focus:border-[#1D2B53] focus:outline-none focus:ring-2 focus:ring-[#1D2B53]/15"
-          >
-            <option value="">ทุกพรรคการเมือง</option>
-            {partyOptions.map((party) => (
-              <option key={party} value={party}>
-                {party}
-              </option>
-            ))}
-          </select>
+          />
 
           <div className="relative w-full sm:w-64">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#6B7280]" aria-hidden="true" />

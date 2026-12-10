@@ -94,6 +94,16 @@ export function loadSampleMpsData(count: number = 10): Member[] {
   return mpsData.slice(0, safeCount).map((item, idx) => convertMpDataToMember(item as MpData, idx));
 }
 
+// Get all unique political parties from mpsData.json sorted in Thai alphabetical order
+export function getAllPartiesFromJson(): string[] {
+  if (!Array.isArray(mpsData)) return [];
+  const parties = new Set<string>();
+  for (const item of mpsData as MpData[]) {
+    if (item.party?.trim()) parties.add(item.party.trim());
+  }
+  return Array.from(parties).sort((a, b) => a.localeCompare(b, 'th'));
+}
+
 // Export members array as downloadable JSON file
 export function exportMembersToJson(members: Member[]): void {
   const blob = new Blob([JSON.stringify(members, null, 2)], {
